@@ -105,10 +105,11 @@ ul{margin:0;padding:0;list-style:none}
 .hero::after{
   content:"";position:absolute;inset:auto -40px -60px auto;width:190px;height:190px;
   border-radius:50%;background:rgba(194,162,74,.18);
+  pointer-events:none;z-index:0;
 }
 .hero h2{font-size:20px;font-weight:700;margin-bottom:4px}
 .hero .verse{font-family:'Scheherazade New',serif;font-size:20px;line-height:2;opacity:.95;margin-top:8px}
-.hero .btn{margin-top:14px;background:#fff;color:var(--green)}
+.hero .btn{margin-top:14px;background:#fff;color:var(--green);position:relative;z-index:1}
 
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .tile{
