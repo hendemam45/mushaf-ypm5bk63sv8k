@@ -130,6 +130,11 @@ function onPlayerTick(p) {
   const dur = typeof p.duration === 'function' ? p.duration() : (p.audio.duration || 0);
   document.getElementById('plSub').textContent =
     (rec ? rec.name : '') + (dur ? ' · ' + fmtTime(p.audio.currentTime) + ' / ' + fmtTime(dur) : '');
+  const pb = document.getElementById('plPlay');
+  if (pb) {
+    pb.setAttribute('aria-label', p.playing ? 'إيقاف مؤقت' : 'تشغيل');
+    pb.setAttribute('aria-pressed', p.playing ? 'true' : 'false');
+  }
   document.getElementById('plPlayIcon').innerHTML = p.playing
     ? '<rect x="7" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>'
     : '<path d="M8 5l11 7-11 7z" fill="currentColor"/>';

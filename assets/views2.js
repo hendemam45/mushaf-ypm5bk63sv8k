@@ -226,7 +226,7 @@ async function renderSettings() {
       </div>
       <div class="setting">
         <span class="sname">ألوان التجويد</span>
-        <button class="switch ${settings.tajweed ? 'on' : ''}" id="swTajweed"><i></i></button>
+        <button class="switch ${settings.tajweed ? 'on' : ''}" id="swTajweed" role="switch" aria-checked="${settings.tajweed ? 'true' : 'false'}" aria-label="ألوان التجويد"><i></i></button>
       </div>
       <div class="setting">
         <span class="sname">عرض الصفحة</span>
@@ -280,7 +280,9 @@ async function renderSettings() {
   document.getElementById('sPlus').onclick = () => setSize(settings.fontSize + 2);
   document.getElementById('swTajweed').onclick = async () => {
     settings.tajweed = !settings.tajweed; saveSettings();
-    document.getElementById('swTajweed').classList.toggle('on', settings.tajweed);
+    const sw = document.getElementById('swTajweed');
+    sw.classList.toggle('on', settings.tajweed);
+    sw.setAttribute('aria-checked', settings.tajweed ? 'true' : 'false');
     if (settings.tajweed) await loadTajweed();
   };
   document.getElementById('rmPage').onclick = () => { settings.readerMode = 'page'; saveSettings(); renderSettings(); };
