@@ -167,13 +167,22 @@ async function renderReader(s, a) {
   if (settings.readerMode === 'page') body.appendChild(buildPage(page, s, a));
   else body.appendChild(buildAyahList(s));
 
-  // نبدأ التمرير عند الآية المطلوبة نفسها، لا عند أول الصفحة
+  // نبدأ التمرير عند الآية المطلوبة نفسها (أو عند ترويسة السورة لو الآية الأولى)
   const target = body.querySelector(`.ayah[data-s="${s}"][data-a="${a}"]`);
   if (target) {
-    requestAnimationFrame(() => {
-      const top = target.getBoundingClientRect().top + window.scrollY - 84;
+    let anchor = target;
+    let prev = target.previousElementSibling;
+    while (prev) {
+      if (prev.classList && prev.classList.contains('surah-head')) { anchor = prev; break; }
+      prev = prev.previousElementSibling;
+    }
+    const jump = () => {
+      const top = anchor.getBoundingClientRect().top + window.scrollY - 70;
       window.scrollTo({ top: Math.max(0, top) });
-    });
+    };
+    requestAnimationFrame(jump);
+    setTimeout(jump, 120);
+    setTimeout(jump, 400);
   }
 
   document.getElementById('mPage').onclick = () => { settings.readerMode = 'page'; saveSettings(); renderReader(s, a); };
