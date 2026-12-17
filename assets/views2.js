@@ -41,7 +41,7 @@ async function renderAudio() {
       </div>
       <div class="bar"><i></i></div>
       <div class="row" style="margin-top:10px;gap:8px">
-        <button class="btn sm ghost" data-act="pick">اختيار للقراءة</button>
+        <button class="btn sm ghost" data-act="pick">اختيار القارئ</button>
         <button class="btn sm danger" data-act="del">مسح الصوت</button>
         <span class="spacer"></span>
         <span class="muted" data-s="pct"></span>

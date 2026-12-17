@@ -13,7 +13,6 @@ function pad3(n) { return String(n).padStart(3, '0'); }
 function fmtBytes(b) {
   if (!b) return '٠ ميجا';
   const mb = b / 1048576;
-  if (mb >= 1024) return ar((mb / 1024).toFixed(2).replace('.', '٫')) + ' جيجا';
   if (mb >= 100) return ar(Math.round(mb)) + ' ميجا';
   return ar(mb.toFixed(1).replace('.', '٫')) + ' ميجا';
 }
