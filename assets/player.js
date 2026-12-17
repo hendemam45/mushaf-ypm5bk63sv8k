@@ -305,6 +305,21 @@ const Downloader = {
 
   pause() { this.paused = true; this._emit(); },
 
+  async one(reciterId, surah) {
+    const rec = DATA.reciters.find(r => r.id === reciterId);
+    if (!rec || !rec.files || !rec.files[surah]) throw new Error('unavailable');
+    this.reciter = reciterId;
+    this.running = true;
+    this._emit();
+    try {
+      await this._one(reciterId, surah);
+    } finally {
+      this.running = false;
+      this.currentBytes = this.currentTotal = 0;
+      this._emit();
+    }
+  },
+
   async _run() {
     while (this.index < this.queue.length) {
       if (this.paused) { this.running = false; this._emit(); return; }

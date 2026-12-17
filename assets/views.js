@@ -147,6 +147,7 @@ async function renderReader(s, a) {
       </div>
       <button class="chip-btn" id="btnTajweed">${settings.tajweed ? 'التجويد: ملوّن' : 'التجويد: عادي'}</button>
       <button class="chip-btn" id="btnTafsir">التفسير</button>
+      <button class="chip-btn" id="btnDlSurah">تنزيل السورة</button>
       <span class="spacer"></span>
       <div class="stepper">
         <button id="fMinus" aria-label="تصغير الخط">−</button>
@@ -174,6 +175,27 @@ async function renderReader(s, a) {
     renderReader(s, a);
   };
   document.getElementById('btnTafsir').onclick = () => { location.hash = `#/tafsir/${s}/${a}`; };
+  const dlBtn = document.getElementById('btnDlSurah');
+  (async () => {
+    const avail = !!(rec.files && rec.files[s]);
+    let has = false;
+    try { const st = await audioStatus(settings.reciter); has = !!(st && st.set && st.set.has(s)); } catch (e) { has = false; }
+    if (!avail) { dlBtn.textContent = 'الصوت غير متاح'; dlBtn.disabled = true; return; }
+    if (has) { dlBtn.textContent = 'منزّلة ✓'; dlBtn.disabled = true; }
+  })();
+  dlBtn.onclick = async () => {
+    dlBtn.disabled = true;
+    dlBtn.textContent = 'جارٍ التنزيل…';
+    try {
+      await Downloader.one(settings.reciter, s);
+      dlBtn.textContent = 'منزّلة ✓';
+      toast('تم تنزيل تلاوة السورة.');
+    } catch (e) {
+      dlBtn.disabled = false;
+      dlBtn.textContent = 'تنزيل السورة';
+      toast('تعذّر تنزيل السورة. تحقق من الاتصال بالإنترنت.');
+    }
+  };
   document.getElementById('fPlus').onclick = () => {
     settings.fontSize = Math.min(42, settings.fontSize + 2); saveSettings();
     document.documentElement.style.setProperty('--qsize', settings.fontSize + 'px');
