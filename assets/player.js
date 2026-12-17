@@ -190,6 +190,13 @@ const Player = {
         this._emit();
       }
     }
+    // تحديث العدّاد باستمرار — مستقل تمامًا عن وجود توقيتات الآيات
+    const now = Date.now();
+    if (!this._lastEmit || now - this._lastEmit > 400) {
+      this._lastEmit = now;
+      this._emit();
+    }
+
     // نهاية الوحدة (للصفحة والسورة عند التكرار)
     const unit = this.unitRange();
     if (unit && t >= unit[1] - 0.12 && !this.audio.paused) {
