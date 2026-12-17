@@ -53,6 +53,20 @@ async function boot() {
 }
 
 /* ---------------- التوجيه ---------------- */
+
+/* زر الرجوع يروح للمكان الأب الطبيعي للشاشة، لا لتاريخ التنقّل */
+function backTarget() {
+  const h = location.hash || '#/';
+  if (h.indexOf('#/read/') === 0) return '#/';
+  if (h.indexOf('#/tafsir/') === 0) {
+    const p = h.split('/');
+    return `#/read/${p[2] || 1}/${p[3] || 1}`;
+  }
+  if (h.indexOf('#/adhkar/') === 0) return '#/adhkar';
+  if (h.indexOf('#/surah') === 0) return '#/';
+  return '#/';
+}
+
 function setTitle(t, back) {
   document.getElementById('appTitle').textContent = t;
   document.getElementById('btnBack').hidden = !back;
@@ -89,7 +103,7 @@ function wireShell() {
       location.hash = t === 'home' ? '#/home' : '#/' + t;
     };
   });
-  document.getElementById('btnBack').onclick = () => history.back();
+  document.getElementById('btnBack').onclick = () => { location.hash = backTarget(); };
   document.getElementById('sheetWrap').addEventListener('click', (e) => {
     if (e.target.dataset.close) closeSheet();
   });
