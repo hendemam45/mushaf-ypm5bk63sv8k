@@ -163,9 +163,17 @@ const Player = {
     return null; // السورة أو المصحف: الملف كامل
   },
 
+  duration() {
+    const d = this.audio && this.audio.duration;
+    if (isFinite(d) && d > 0) return d;
+    const rec = (DATA.reciters || []).find(r => r.id === this.reciter);
+    const bytes = rec && rec.files ? rec.files[this.surah] : 0;
+    return bytes ? bytes / 16000 : 0; // تقدير ~١٢٨ كيلوبت/ث لما المتصفح ما يعرفش المدة
+  },
+
   _onTime() {
     const t = this.audio.currentTime;
-    const dur = this.audio.duration || 0;
+    const dur = this.duration();
     const bar = document.getElementById('plProgress');
     if (bar) bar.style.width = dur ? Math.min(100, (t / dur) * 100) + '%' : '0%';
 

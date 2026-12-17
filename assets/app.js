@@ -127,7 +127,7 @@ function onPlayerTick(p) {
   const sName = surahName(p.surah);
   document.getElementById('plTitle').textContent = 'سورة ' + sName + ' · الآية ' + ar(p.ayah);
   const rec = DATA.reciters.find(r => r.id === p.reciter);
-  const dur = p.audio.duration || 0;
+  const dur = typeof p.duration === 'function' ? p.duration() : (p.audio.duration || 0);
   document.getElementById('plSub').textContent =
     (rec ? rec.name : '') + (dur ? ' · ' + fmtTime(p.audio.currentTime) + ' / ' + fmtTime(dur) : '');
   document.getElementById('plPlayIcon').innerHTML = p.playing

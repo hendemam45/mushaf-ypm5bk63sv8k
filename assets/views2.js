@@ -268,7 +268,7 @@ async function renderSettings() {
     <div class="section-title">عن التطبيق</div>
     <div class="card">
       <div class="row"><span>الإصدار</span><span class="spacer"></span><span class="muted">${APP_VERSION}</span></div>
-      <div class="muted" style="margin-top:8px">يعمل دون إنترنت بعد تنزيل التلاوات: النص والتفسير والأذكار محفوظة داخل التطبيق.</div>
+      <div class="muted" style="margin-top:8px">النص القرآني والأذكار يعملان دون إنترنت مباشرة. التلاوات الصوتية تحتاج تنزيل السور التي تريد سماعها أوفلاين. التفسير يحتاج تنزيل ملفاته مرة واحدة (نحو ١٥ ميجا) من داخل شاشة التفسير أو من هنا، وبعدها يعمل دون إنترنت.</div>
     </div>`;
 
   const setSize = (v) => {

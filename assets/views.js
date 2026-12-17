@@ -329,6 +329,14 @@ async function loadTafsir(s) {
   return r.json();
 }
 
+async function loadTafsirMany(surahs) {
+  const out = {};
+  await Promise.all(surahs.map(async (s) => {
+    try { out[s] = await loadTafsir(s); } catch (e) { out[s] = null; }
+  }));
+  return out;
+}
+
 async function renderTafsir(s, a) {
   s = +s; a = +a || 1;
   busy(true, 'جارٍ فتح التفسير…');
@@ -341,17 +349,23 @@ async function renderTafsir(s, a) {
   const perPage = settings.tafsirMode === 'page';
 
   let bodyHTML = '';
-  if (!data) {
-    bodyHTML = `<div class="card"><div class="muted">تعذّر تحميل التفسير. تأكد من وجود ملفات التفسير ثم أعد المحاولة.</div></div>`;
-  } else if (perPage) {
-    const ayahs = (DATA.byPage[page] || []).filter(x => x.s === s);
+  let needDownload = false;
+  if (perPage) {
+    const ayahs = (DATA.byPage[page] || []);
+    const surahsOnPage = [...new Set(ayahs.map(x => x.s))];
+    const maps = await loadTafsirMany(surahsOnPage);
+    needDownload = surahsOnPage.some(x => !maps[x]);
     bodyHTML = ayahs.map(x => {
-      const t = (data.find(d => d.a === x.a) || {}).t || '';
+      const arr = maps[x.s];
+      const t = arr ? ((arr.find(d => d.a === x.a) || {}).t || '') : '';
       return `<div class="card">
         <div class="qtext" style="font-size:calc(var(--qsize) * .8);margin-bottom:10px">${esc(x.t)} <span class="ayah-no">﴿${ar(x.a)}﴾</span></div>
         <div style="white-space:pre-wrap;line-height:1.9;font-size:15.5px">${esc(t)}</div>
       </div>`;
     }).join('');
+  } else if (!data) {
+    needDownload = true;
+    bodyHTML = '';
   } else {
     const t = (data.find(d => d.a === a) || {}).t || '';
     bodyHTML = `<div class="card">
@@ -370,6 +384,11 @@ async function renderTafsir(s, a) {
       <button class="chip-btn" id="tBack">القراءة</button>
     </div>
     <div class="section-title">تفسير ابن كثير · سورة ${esc(surahName(s))}${perPage ? ' · صفحة ' + ar(page) : ' · الآية ' + ar(a)}</div>
+    ${needDownload ? `<div class="card">
+      <div style="margin-bottom:12px;line-height:1.9">التفسير محتاج تنزيل مرة واحدة (نحو ١٥ ميجا) عشان يشتغل من غير إنترنت. لو إنت متصل بالإنترنت، جرّب تفتح الآية تاني.</div>
+      <button class="btn" id="tDl">نزّل التفسير</button>
+      <div class="muted" id="tDlState" style="margin-top:10px"></div>
+    </div>` : ''}
     ${bodyHTML}
     <div class="pager">
       <button class="btn ghost" id="tPrev">السابق</button>
@@ -380,6 +399,12 @@ async function renderTafsir(s, a) {
   document.getElementById('tPage').onclick = () => { settings.tafsirMode = 'page'; saveSettings(); renderTafsir(s, a); };
   document.getElementById('tBack').onclick = () => { location.hash = `#/read/${s}/${a}`; };
   const go = (dir) => {
+    if (perPage) {
+      const p = Math.min(604, Math.max(1, page + dir));
+      const first = DATA.byPage[p] && DATA.byPage[p][0];
+      if (first) location.hash = `#/tafsir/${first.s}/${first.a}`;
+      return;
+    }
     const list = DATA.bySurah[s] || [];
     const pos = list.findIndex(x => x.a === a);
     const nx = list[pos + dir];
@@ -390,6 +415,24 @@ async function renderTafsir(s, a) {
       location.hash = `#/tafsir/${s - 1}/${pl.length ? pl[pl.length - 1].a : 1}`;
     }
   };
+  const dlBtn = document.getElementById('tDl');
+  if (dlBtn) {
+    dlBtn.onclick = async () => {
+      dlBtn.disabled = true;
+      const st = document.getElementById('tDlState');
+      if (st) st.textContent = 'جارٍ التنزيل…';
+      try {
+        await prefetchTafsir((done, total) => {
+          if (st) st.textContent = 'جارٍ التنزيل: ' + ar(done) + ' من ' + ar(total);
+        });
+        toast('تم تنزيل التفسير.');
+        renderTafsir(s, a);
+      } catch (e) {
+        dlBtn.disabled = false;
+        if (st) st.textContent = 'تعذّر التنزيل. تحقق من الاتصال بالإنترنت.';
+      }
+    };
+  }
   document.getElementById('tPrev').onclick = () => go(-1);
   document.getElementById('tNext').onclick = () => go(1);
 }
