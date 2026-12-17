@@ -163,6 +163,8 @@ ul{margin:0;padding:0;list-style:none}
 .mushaf{
   background:var(--paper);border:1px solid var(--line);border-radius:16px;
   padding:18px 16px 14px;box-shadow:var(--shadow);
+  /* مساحة سفلية تسمح بتمرير أي آية إلى أعلى الشاشة حتى في الصفحات القصيرة */
+  margin-bottom:55vh;
   background-image:radial-gradient(circle at 50% 0,rgba(194,162,74,.07),transparent 60%);
 }
 .mushaf-frame{
