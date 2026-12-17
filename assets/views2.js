@@ -299,7 +299,7 @@ async function renderSettings() {
     tBtn.textContent = 'تحديث';
   }
   tBtn.onclick = async () => {
-    if (!confirm('تنزيل التفسير كامل للاستخدام دون إنترنت (نحو ٨٥ ميجا)؟')) return;
+    if (!confirm('تنزيل التفسير كامل للاستخدام دون إنترنت (نحو ١٥ ميجا)؟')) return;
     tBtn.disabled = true;
     const r = await prefetchTafsir((d, t) => { tState.textContent = 'جارٍ التنزيل: ' + ar(d) + ' من ' + ar(t); });
     tState.textContent = 'محفوظ على الجهاز';
