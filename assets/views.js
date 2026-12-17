@@ -167,6 +167,15 @@ async function renderReader(s, a) {
   if (settings.readerMode === 'page') body.appendChild(buildPage(page, s, a));
   else body.appendChild(buildAyahList(s));
 
+  // نبدأ التمرير عند الآية المطلوبة نفسها، لا عند أول الصفحة
+  const target = body.querySelector(`.ayah[data-s="${s}"][data-a="${a}"]`);
+  if (target) {
+    requestAnimationFrame(() => {
+      const top = target.getBoundingClientRect().top + window.scrollY - 84;
+      window.scrollTo({ top: Math.max(0, top) });
+    });
+  }
+
   document.getElementById('mPage').onclick = () => { settings.readerMode = 'page'; saveSettings(); renderReader(s, a); };
   document.getElementById('mAyah').onclick = () => { settings.readerMode = 'ayah'; saveSettings(); renderReader(s, a); };
   document.getElementById('btnTajweed').onclick = async () => {
