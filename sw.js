@@ -1,4 +1,4 @@
-const CACHE = 'mushaf-v1';
+const CACHE = 'mushaf-v2';
 const CORE = [
   './',
   'index.html',
@@ -16,6 +16,11 @@ const CORE = [
   'data/adhkar.json'
 ];
 
+// الملفات الكبيرة الثابتة (تفسير/توقيتات) تُخزَّن عند أول طلب وتبقى.
+// أما ملفات التطبيق نفسها فتُجلب من الشبكة أولًا حتى يصل أي تحديث للمستخدم،
+// ومع غياب الشبكة تُخدم من الكاش.
+const IMMUTABLE = /\/data\/(tafsir|timings)\//;
+
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -31,10 +36,9 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
 
-  // ملفات التفسير والتوقيتات: تُخزَّن عند أول فتح ثم تعمل دون إنترنت
-  const isData = url.pathname.includes('/data/');
-  if (isData) {
+  if (IMMUTABLE.test(url.pathname)) {
     e.respondWith(
       caches.match(req).then(hit => hit || fetch(req).then(res => {
         const copy = res.clone();
@@ -46,12 +50,12 @@ self.addEventListener('fetch', (e) => {
   }
 
   e.respondWith(
-    caches.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok && url.origin === location.origin) {
+    fetch(req).then(res => {
+      if (res && res.ok) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
       }
       return res;
-    }).catch(() => caches.match('index.html')))
+    }).catch(() => caches.match(req).then(hit => hit || caches.match('index.html')))
   );
 });
