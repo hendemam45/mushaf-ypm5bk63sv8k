@@ -333,5 +333,20 @@ function renderSources() {
     <div class="card">
       <strong>الأذكار</strong>
       <div class="muted" style="margin-top:6px">أذكار حصن المسلم كما هي منشورة على hisnmuslim.com.</div>
+    </div>
+    <div class="card">
+      <strong>بيانات التجويد والتفسير</strong>
+      <div class="muted" style="margin-top:6px;line-height:1.9">
+        Quran data provided by Quran Foundation (quran.com).
+        تُعرض هنا داخل التطبيق فقط كما وردت، دون بيع أو إعادة توزيع كبيانات.
+      </div>
+    </div>
+    <div class="card">
+      <strong>الخط</strong>
+      <div class="muted" style="margin-top:6px">Scheherazade New، برخصة SIL Open Font License 1.1 (نص الرخصة في fonts/OFL.txt).</div>
+    </div>
+    <div class="card">
+      <strong>تنبيه</strong>
+      <div class="muted" style="margin-top:6px">التطبيق غير تابع لأي من المصادر المذكورة، ولا يعدّل النص ولا ملفات التلاوة.</div>
     </div>`;
 }
