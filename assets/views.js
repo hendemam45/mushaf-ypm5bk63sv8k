@@ -177,12 +177,14 @@ async function renderReader(s, a) {
       prev = prev.previousElementSibling;
     }
     const jump = () => {
-      const top = anchor.getBoundingClientRect().top + window.scrollY - 70;
-      window.scrollTo({ top: Math.max(0, top) });
+      anchor.style.scrollMarginTop = '84px';
+      anchor.scrollIntoView({ block: 'start', behavior: 'auto' });
     };
     requestAnimationFrame(jump);
-    setTimeout(jump, 120);
-    setTimeout(jump, 400);
+    setTimeout(jump, 150);
+    setTimeout(jump, 450);
+    setTimeout(jump, 900);
+    window.addEventListener('load', jump, { once: true });
   }
 
   document.getElementById('mPage').onclick = () => { settings.readerMode = 'page'; saveSettings(); renderReader(s, a); };
