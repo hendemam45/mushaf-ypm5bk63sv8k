@@ -33,14 +33,21 @@ const Player = {
     if (typeof this.onTick === 'function') this.onTick(this);
   },
 
-  setReciter(id) {
+  async setReciter(id) {
     if (this.reciter === id) return;
+    const wasPlaying = this.audio && !this.audio.paused;
+    const s = this.surah, a = this.ayah;
     this.reciter = id;
     this.loadedKey = null;
     this.timings = null;
     this.audio.pause();
     this.audio.removeAttribute('src');
     if (this.url) { URL.revokeObjectURL(this.url); this.url = null; }
+    // لو كان في تلاوة شغالة: نكمل بنفس السورة والآية بالقارئ الجديد
+    if (wasPlaying && s) {
+      const ok = await this.load(s, a);
+      if (ok) this.playAyah(s, a);
+    }
   },
 
   async _loadTimings(s, a) {
@@ -63,12 +70,19 @@ const Player = {
     this.surah = surah;
     this.ayah = ayah || 1;
     const blob = await audioGet(this.reciter, surah);
-    if (!blob) return false;
     const key = this.reciter + ':' + surah;
     if (this.loadedKey !== key) {
-      if (this.url) URL.revokeObjectURL(this.url);
-      this.url = URL.createObjectURL(blob);
-      this.audio.src = this.url;
+      if (this.url) { URL.revokeObjectURL(this.url); this.url = null; }
+      if (blob) {
+        this.url = URL.createObjectURL(blob);
+        this.audio.src = this.url;
+      } else {
+        // لا توجد نسخة منزّلة: نبثّ من المصدر مباشرة
+        const rec = (DATA.reciters || []).find(r => r.id === this.reciter);
+        if (!rec || !rec.files || !rec.files[surah]) return false;
+        const n = String(surah).padStart(rec.pad || 3, '0');
+        this.audio.src = rec.server + n + '.mp3';
+      }
       this.loadedKey = key;
     }
     await this._loadTimings(surah);
@@ -85,7 +99,7 @@ const Player = {
   async playAyah(surah, ayah) {
     const ok = await this.load(surah, ayah);
     if (!ok) {
-      toast('تلاوة هذه السورة غير منزّلة بعد.');
+      toast('تلاوة هذه السورة غير متاحة لهذا الشيخ في المصدر.');
       return false;
     }
     const r = this.ayahRange(ayah);

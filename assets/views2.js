@@ -83,7 +83,8 @@ async function refreshAudioCards() {
     const st = await audioStatus(r.id);
     const avail = Object.keys(r.files).filter(n => r.files[n]).length;
     const pct = avail ? Math.round((st.count / avail) * 100) : 0;
-    card.querySelector('[data-s="size"]').textContent = 'الحجم: ' + fmtBytes(r.total);
+    const rTotal = r.total || Object.values(r.files || {}).reduce((x, y) => x + (y || 0), 0);
+    card.querySelector('[data-s="size"]').textContent = 'الحجم: ' + fmtBytes(rTotal);
     card.querySelector('[data-s="state"]').textContent = st.count
       ? 'منزّل: ' + ar(st.count) + ' من ' + ar(avail) + ' سورة'
       : 'غير منزّل';
