@@ -23,6 +23,10 @@ async function boot() {
     DATA.surahs = surahs;
     DATA.ayahs = ayahs;
     DATA.reciters = reciters;
+    if (!reciters.some(r => r.id === settings.reciter)) {
+      settings.reciter = reciters[0].id;
+      saveSettings();
+    }
     DATA.adhkar = adhkar;
     indexData();
   } catch (e) {
