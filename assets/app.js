@@ -43,6 +43,7 @@ async function boot() {
   Player.onTick = onPlayerTick;
 
   wireShell();
+  navRestore();
   window.addEventListener('hashchange', router);
   if (!location.hash) location.hash = '#/home';
   else router();
@@ -67,6 +68,46 @@ function backTarget() {
   return '#/';
 }
 
+/* سجل تنقّل داخلي: نمنع تكرار المدخلات في تاريخ المتصفّح، فيتبع زر الرجوع
+   في المتصفّح أو في أندرويد نفس مسار زر الرجوع داخل التطبيق. */
+let navStack = [];
+let navPopping = false;
+
+function navSave() {
+  try { sessionStorage.setItem('mushaf.nav', JSON.stringify(navStack)); } catch (e) {}
+}
+
+function navPush(h) {
+  if (navStack[navStack.length - 1] === h) return;
+  navStack.push(h);
+  if (navStack.length > 40) navStack.shift();
+  navSave();
+}
+
+function navRestore() {
+  try {
+    const v = JSON.parse(sessionStorage.getItem('mushaf.nav') || '[]');
+    if (Array.isArray(v)) navStack = v.filter(x => typeof x === 'string');
+  } catch (e) { navStack = []; }
+}
+
+/* الرجوع: نستخدم history.back فقط لو المدخل السابق هو المكان الأب فعلًا،
+   وإلا نستبدل المدخل الحالي بدل ما نضيف واحدًا جديدًا. */
+function goBack() {
+  const t = backTarget();
+  if ((location.hash || '#/home') === t) return;
+  const prev = navStack.length > 1 ? navStack[navStack.length - 2] : null;
+  if (prev === t && history.length > 1) {
+    navPopping = true;
+    history.back();
+    return;
+  }
+  navStack.pop();
+  navPush(t);
+  history.replaceState(null, '', t);
+  router();
+}
+
 function setTitle(t, back) {
   document.getElementById('appTitle').textContent = t;
   document.getElementById('btnBack').hidden = !back;
@@ -77,6 +118,13 @@ function markTab(name) {
 }
 
 function router() {
+  const cur = location.hash || '#/home';
+  if (navPopping) {
+    navPopping = false;
+    if (navStack[navStack.length - 1] !== cur) { navStack.pop(); navPush(cur); }
+  } else {
+    navPush(cur);
+  }
   const h = location.hash.replace(/^#\/?/, '');
   const parts = h.split('/').filter(Boolean);
   const name = parts[0] || 'home';
@@ -103,7 +151,7 @@ function wireShell() {
       location.hash = t === 'home' ? '#/home' : '#/' + t;
     };
   });
-  document.getElementById('btnBack').onclick = () => { location.hash = backTarget(); };
+  document.getElementById('btnBack').onclick = goBack;
   document.getElementById('sheetWrap').addEventListener('click', (e) => {
     if (e.target.dataset.close) closeSheet();
   });
@@ -160,8 +208,10 @@ function repeatSheet() {
   const modes = [['ayah', 'آية'], ['page', 'صفحة'], ['surah', 'سورة'], ['all', 'المصحف كله']];
   const counts = [[1, 'مرة'], [2, '٢'], [3, '٣'], [5, '٥'], [10, '١٠'], [0, 'بلا حد']];
   const gaps = [[0, 'بدون'], [800, '١ ث'], [1500, '٢ ث'], [2500, '٣ ث']];
+  const label = (arr, v) => (arr.find(x => x[0] === v) || arr[0])[1];
   openSheet(`
     <h3>التكرار</h3>
+    <div class="rep-now" id="repNow">الحالي: ${label(modes, settings.repeatMode)} · ${label(counts, settings.repeatCount)}${settings.gapMs ? ' · وقفة ' + label(gaps, settings.gapMs) : ''}</div>
     <div class="muted" style="margin-bottom:8px">ما يُكرَّر</div>
     <div class="seg" style="width:100%">
       ${modes.map(([k, l]) => `<button data-mode="${k}" class="${settings.repeatMode === k ? 'on' : ''}" style="flex:1">${l}</button>`).join('')}
@@ -179,7 +229,7 @@ function repeatSheet() {
     b.onclick = () => { settings.repeatMode = b.dataset.mode; saveSettings(); Player.repeatsDone = 0; repeatSheet(); updatePlayerChips(); };
   });
   document.querySelectorAll('#sheetBody [data-count]').forEach(b => {
-    b.onclick = () => { settings.repeatCount = +b.dataset.count; saveSettings(); Player.repeatsDone = 0; repeatSheet(); };
+    b.onclick = () => { settings.repeatCount = +b.dataset.count; saveSettings(); Player.repeatsDone = 0; repeatSheet(); updatePlayerChips(); };
   });
   document.querySelectorAll('#sheetBody [data-gap]').forEach(b => {
     b.onclick = () => { settings.gapMs = +b.dataset.gap; saveSettings(); repeatSheet(); };
