@@ -1,0 +1,6 @@
+{
+  "appId": "com.tawasol.mushaf",
+  "appName": "المصحف",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

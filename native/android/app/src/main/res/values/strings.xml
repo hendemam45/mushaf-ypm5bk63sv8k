@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">المصحف</string>
+    <string name="title_activity_main">المصحف</string>
+    <string name="package_name">com.tawasol.mushaf</string>
+    <string name="custom_url_scheme">com.tawasol.mushaf</string>
+</resources>

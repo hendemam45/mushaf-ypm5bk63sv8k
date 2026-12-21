@@ -1,0 +1,14 @@
+# أسرار التوقيع — متترفعش أبدًا
+keystore.properties
+*.jks
+*.keystore
+*.p12
+local.properties
+
+# مخرجات البناء
+android/build/
+android/.gradle/
+android/app/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+node_modules/
