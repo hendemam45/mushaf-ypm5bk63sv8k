@@ -9,26 +9,36 @@ async function loadJSON(p) {
   return r.json();
 }
 
+let quranLoading = null;
+/* نص القرآن ملف كبير (١٫٥ ميجا): نبدأ تحميله في الخلفية بدل ما نحبس الشاشة */
+function loadQuran() {
+  if (DATA.ayahs.length) return Promise.resolve(DATA.ayahs);
+  if (quranLoading) return quranLoading;
+  quranLoading = loadJSON('data/quran.json').then(ayahs => {
+    DATA.ayahs = ayahs;
+    indexData();
+    window.__quranAt = performance.now();
+    document.dispatchEvent(new Event('quran-ready'));
+    return ayahs;
+  }).catch(() => { quranLoading = null; return null; });
+  return quranLoading;
+}
+
 async function boot() {
   loadSettings();
   document.documentElement.style.setProperty('--qsize', settings.fontSize + 'px');
+  const t0 = performance.now();
   busy(true, 'جارٍ تجهيز المصحف…');
+
+  loadQuran();   // يبدأ فورًا بالتوازي، والشاشة مش مستنياه
+
+  let surahs, reciters, adhkar;
   try {
-    const [surahs, ayahs, reciters, adhkar] = await Promise.all([
+    [surahs, reciters, adhkar] = await Promise.all([
       loadJSON('data/surahs.json'),
-      loadJSON('data/quran.json'),
       loadJSON('data/reciters.json'),
       loadJSON('data/adhkar.json')
     ]);
-    DATA.surahs = surahs;
-    DATA.ayahs = ayahs;
-    DATA.reciters = reciters;
-    if (!reciters.some(r => r.id === settings.reciter)) {
-      settings.reciter = reciters[0].id;
-      saveSettings();
-    }
-    DATA.adhkar = adhkar;
-    indexData();
   } catch (e) {
     busy(false);
     document.getElementById('view').innerHTML =
@@ -36,7 +46,16 @@ async function boot() {
        <div class="muted" style="margin-top:8px">أعد فتح التطبيق. إذا استمرت المشكلة فأعد تثبيته.</div></div>`;
     return;
   }
+  DATA.surahs = surahs;
+  DATA.reciters = reciters;
+  DATA.adhkar = adhkar;
+  if (!reciters.some(r => r.id === settings.reciter)) {
+    settings.reciter = reciters[0].id;
+    saveSettings();
+  }
+
   busy(false);
+  window.__shellAt = performance.now() - t0;
 
   Player.init();
   Player.setReciter(settings.reciter);
@@ -47,9 +66,25 @@ async function boot() {
   window.addEventListener('hashchange', router);
   if (!location.hash) location.hash = '#/home';
   else router();
+  window.__readyAt = performance.now();   // لحظة ظهور أول شاشة حقيقية
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  // لما النص يوصل: نكمّل الشاشة اللي محتاجاه
+  loadQuran().then(ayahs => {
+    if (!ayahs) return;
+    const h = location.hash || '#/home';
+    if (/^#\/(read|tafsir)\//.test(h)) router();
+    else if (/^#\/(home)?$/.test(h)) renderHome();
+  });
+
+  // تسخين ملف التجويد في وقت الفراغ (مفعّل افتراضيًا)
+  if (settings.tajweed) {
+    const warm = () => { loadTajweed().catch(() => {}); };
+    if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 5000 });
+    else setTimeout(warm, 2500);
   }
 }
 

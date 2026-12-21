@@ -1,4 +1,4 @@
-const CACHE = 'mushaf-v2';
+const CACHE = 'mushaf-v3';
 const CORE = [
   './',
   'index.html',
@@ -37,6 +37,20 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+
+  const DATAJSON = /\/data\/[^/]+\.json$/;
+  if (DATAJSON.test(url.pathname)) {
+    e.respondWith(
+      caches.match(req).then(hit => {
+        const net = fetch(req).then(res => {
+          if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); }
+          return res;
+        }).catch(() => hit);
+        return hit || net;
+      })
+    );
+    return;
+  }
 
   if (IMMUTABLE.test(url.pathname)) {
     e.respondWith(

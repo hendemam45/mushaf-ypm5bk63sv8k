@@ -131,6 +131,10 @@ let readerScrollLock = 0;
 
 async function renderReader(s, a) {
   s = +s; a = +a || 1;
+  if (!DATA.ayahs.length) {   // النص لسه بينزل — نعرض انتظار خفيف ونرجع نرسم لما يوصل
+    view().innerHTML = '<div class="card"><div class="muted">جارٍ تجهيز نص السورة…</div></div>';
+    return;
+  }
   if (!DATA.byKey[s + ':' + a]) a = 1;
   /* نص التجويد ملف كبير (٣٫٨ ميجا) — منستناهوش قبل الرسم،
      الشاشة تظهر فورًا بالنص العادي وبعدين تتلوّن لما الملف يوصل. */
@@ -366,6 +370,10 @@ async function loadTafsirMany(surahs) {
 
 async function renderTafsir(s, a) {
   s = +s; a = +a || 1;
+  if (!DATA.ayahs.length) {
+    view().innerHTML = '<div class="card"><div class="muted">جارٍ تجهيز نص السورة…</div></div>';
+    return;
+  }
   busy(true, 'جارٍ فتح التفسير…');
   let data = null;
   try { data = await loadTafsir(s); } catch (e) { data = null; }

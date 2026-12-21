@@ -43,7 +43,7 @@ function el(html) {
 const LS_KEY = 'mushaf.settings.v1';
 const defaultSettings = {
   fontSize: 24,
-  tajweed: false,
+  tajweed: true,
   readerMode: 'page',
   tafsirMode: 'ayah',
   reciter: 'abdullah_kamel',
