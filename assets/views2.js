@@ -210,11 +210,7 @@ async function prefetchTafsir(onTick) {
 /* ---------------- الإعدادات ---------------- */
 async function renderSettings() {
   const recName = (DATA.reciters.find(r => r.id === settings.reciter) || {}).name || '';
-  let used = '—';
-  try {
-    const st = await audioStatus(settings.reciter);
-    used = fmtBytes(st.bytes) + ' (' + ar(st.count) + ' سورة)';
-  } catch (e) { used = '—'; }
+  const used = '—';   // يُحدَّث بعد الرسم حتى لا تتأخر الشاشة
 
   view().innerHTML = `
     <div class="card" style="padding:0">
@@ -252,7 +248,7 @@ async function renderSettings() {
       </div>
       <div class="setting">
         <span class="sname">المساحة المستخدمة للصوت</span>
-        <span class="muted">${used}</span>
+        <span class="muted" id="usedSpace">${used}</span>
       </div>
     </div>
 
@@ -276,6 +272,11 @@ async function renderSettings() {
     document.getElementById('sSize').textContent = ar(settings.fontSize);
     document.documentElement.style.setProperty('--qsize', settings.fontSize + 'px');
   };
+  audioStatus(settings.reciter).then(st => {
+    const el = document.getElementById('usedSpace');
+    if (el) el.textContent = fmtBytes(st.bytes) + ' (' + ar(st.count) + ' سورة)';
+  }).catch(() => {});
+
   document.getElementById('sMinus').onclick = () => setSize(settings.fontSize - 2);
   document.getElementById('sPlus').onclick = () => setSize(settings.fontSize + 2);
   document.getElementById('swTajweed').onclick = async () => {

@@ -132,7 +132,9 @@ let readerScrollLock = 0;
 async function renderReader(s, a) {
   s = +s; a = +a || 1;
   if (!DATA.byKey[s + ':' + a]) a = 1;
-  if (settings.tajweed && !DATA.tajweed) await loadTajweed();
+  /* نص التجويد ملف كبير (٣٫٨ ميجا) — منستناهوش قبل الرسم،
+     الشاشة تظهر فورًا بالنص العادي وبعدين تتلوّن لما الملف يوصل. */
+  const wantTajweed = settings.tajweed && !DATA.tajweed;
 
   const v = DATA.byKey[s + ':' + a];
   const page = v.p;
@@ -189,11 +191,16 @@ async function renderReader(s, a) {
 
   document.getElementById('mPage').onclick = () => { settings.readerMode = 'page'; saveSettings(); renderReader(s, a); };
   document.getElementById('mAyah').onclick = () => { settings.readerMode = 'ayah'; saveSettings(); renderReader(s, a); };
-  document.getElementById('btnTajweed').onclick = async () => {
+  document.getElementById('btnTajweed').onclick = () => {
     settings.tajweed = !settings.tajweed; saveSettings();
-    if (settings.tajweed) await loadTajweed();
     renderReader(s, a);
   };
+
+  if (wantTajweed) {
+    loadTajweed().then(() => {
+      if (location.hash === `#/read/${s}/${a}`) renderReader(s, a);
+    }).catch(() => {});
+  }
   document.getElementById('btnTafsir').onclick = () => { location.hash = `#/tafsir/${s}/${a}`; };
   const dlBtn = document.getElementById('btnDlSurah');
   (async () => {

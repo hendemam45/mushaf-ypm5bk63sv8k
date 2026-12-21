@@ -112,7 +112,8 @@ const Player = {
       }
     }
     this.repeatsDone = 0;
-    try { await this.audio.play(); } catch (e) { /* المستخدم لم يلمس الشاشة بعد */ }
+    try { await this.audio.play(); }
+    catch (e) { toast('اضغط زر التشغيل للاستماع.'); this._emit(); return true; }
     this._emit();
     return true;
   },
