@@ -125,6 +125,11 @@ async function startDownload(reciterId) {
 
 /* ---------------- الأذكار ---------------- */
 function renderAdhkar() {
+  if (!DATA.adhkar.length) {
+    view().innerHTML = '<div class="card"><div class="muted">جارٍ تحميل الأذكار…</div></div>';
+    loadAdhkar().then(a => { if (a && /^#\/adhkar\/?$/.test(location.hash || '#/adhkar')) renderAdhkar(); });
+    return;
+  }
   view().innerHTML = `
     <div class="card">
       <strong>الأذكار</strong>
@@ -144,6 +149,11 @@ function renderAdhkar() {
 }
 
 function renderAdhkarDetail(idx) {
+  if (!DATA.adhkar.length) {
+    view().innerHTML = '<div class="card"><div class="muted">جارٍ تحميل الأذكار…</div></div>';
+    loadAdhkar().then(a => { if (a && location.hash === `#/adhkar/${idx}`) renderAdhkarDetail(idx); });
+    return;
+  }
   const c = DATA.adhkar[+idx];
   if (!c) { location.hash = '#/adhkar'; return; }
   const prog = settings.adhkarProgress || {};

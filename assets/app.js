@@ -9,6 +9,16 @@ async function loadJSON(p) {
   return r.json();
 }
 
+let adhkarLoading = null;
+/* الأذكار ملف ٢٣ كيلو مضغوط — مش لازم يتنزّل قبل ما التطبيق يفتح */
+function loadAdhkar() {
+  if (DATA.adhkar.length) return Promise.resolve(DATA.adhkar);
+  if (adhkarLoading) return adhkarLoading;
+  adhkarLoading = loadJSON('data/adhkar.json').then(a => { DATA.adhkar = a; return a; })
+    .catch(() => { adhkarLoading = null; return null; });
+  return adhkarLoading;
+}
+
 let quranLoading = null;
 /* نص القرآن ملف كبير (١٫٥ ميجا): نبدأ تحميله في الخلفية بدل ما نحبس الشاشة */
 function loadQuran() {
@@ -32,12 +42,11 @@ async function boot() {
 
   loadQuran();   // يبدأ فورًا بالتوازي، والشاشة مش مستنياه
 
-  let surahs, reciters, adhkar;
+  let surahs, reciters;
   try {
-    [surahs, reciters, adhkar] = await Promise.all([
+    [surahs, reciters] = await Promise.all([
       loadJSON('data/surahs.json'),
-      loadJSON('data/reciters.json'),
-      loadJSON('data/adhkar.json')
+      loadJSON('data/reciters.json')
     ]);
   } catch (e) {
     busy(false);
@@ -48,7 +57,6 @@ async function boot() {
   }
   DATA.surahs = surahs;
   DATA.reciters = reciters;
-  DATA.adhkar = adhkar;
   if (!reciters.some(r => r.id === settings.reciter)) {
     settings.reciter = reciters[0].id;
     saveSettings();
@@ -79,6 +87,9 @@ async function boot() {
     if (/^#\/(read|tafsir)\//.test(h)) router();
     else if (/^#\/(home)?$/.test(h)) renderHome();
   });
+
+  // الأذكار في الخلفية بعد ما الشاشة تظهر
+  setTimeout(() => { loadAdhkar().catch(() => {}); }, 1200);
 
   // تسخين ملف التجويد في وقت الفراغ (مفعّل افتراضيًا)
   if (settings.tajweed) {
