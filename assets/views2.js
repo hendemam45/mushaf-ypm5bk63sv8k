@@ -275,6 +275,7 @@ async function renderSettings() {
     <div class="card">
       <div class="row"><span>الإصدار</span><span class="spacer"></span><span class="muted">${APP_VERSION}</span></div>
       <div class="muted" style="margin-top:8px">النص القرآني والأذكار يعملان دون إنترنت مباشرة. التلاوات الصوتية تحتاج تنزيل السور التي تريد سماعها أوفلاين. التفسير يحتاج تنزيل ملفاته مرة واحدة (نحو ١٥ ميجا) من داخل شاشة التفسير أو من هنا، وبعدها يعمل دون إنترنت.</div>
+      <div class="muted" style="margin-top:10px">التلاوات الصوتية من mp3quran.net، وتلاوة عبد الباسط عبد الصمد من quranicaudio.com. تُطلب من المصدر مباشرةً ولا يعيد التطبيق نشرها ولا يبيعها.</div>
     </div>`;
 
   const setSize = (v) => {
