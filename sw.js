@@ -1,4 +1,4 @@
-const CACHE = 'mushaf-v3';
+const CACHE = 'mushaf-v4';
 const CORE = [
   './',
   'index.html',
